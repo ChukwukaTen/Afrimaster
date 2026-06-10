@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Afrimaster</title>
+  <script>
+    // GitHub Pages SPA routing fix
+    // GitHub serves this 404.html when it can't find /about, /services etc.
+    // We extract the intended page and redirect to index.html with ?p=pagename
+    (function() {
+      var pages = ['about','services','products','regions','contact','careers','partners','privacy'];
+      // Get the last segment of the path (handles both root and repo subfolder)
+      var pathParts = window.location.pathname.split('/').filter(Boolean);
+      var page = pathParts[pathParts.length - 1] || '';
+      page = page.toLowerCase().trim();
+      
+      // Build the base URL (handles repo subfolder like /afrimaster/)
+      var base = window.location.origin;
+      var repoPath = pathParts.slice(0, -1).join('/');
+      // If it's a known page, redirect with ?p= param
+      if (pages.indexOf(page) !== -1) {
+        var redirectTo = base + (repoPath ? '/' + repoPath : '') + '/?p=' + page;
+        window.location.replace(redirectTo);
+      } else {
+        // Unknown path - go to homepage
+        window.location.replace(base + (repoPath ? '/' + repoPath : '') + '/');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <p style="font-family:sans-serif;text-align:center;margin-top:100px;color:#666;">
+    Redirecting to Afrimaster...
+  </p>
+</body>
+</html>

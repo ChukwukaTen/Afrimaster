@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.afrimaster.com/sitemap.xml
+
+# Block admin access from crawlers
+Disallow: /?admin=true

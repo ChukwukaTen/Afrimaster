@@ -112,8 +112,15 @@ async function dbLoad(table) {
 
 async function dbSaveSetting(field, value) {
   try {
-    await supa.from('settings').upsert({ field, value: JSON.stringify(value) }, { onConflict: 'field' });
-  } catch(e) { console.warn('Supabase setting error:', e); }
+    var res = await supa.from('settings').upsert({ field, value: JSON.stringify(value) }, { onConflict: 'field' });
+    if (res.error) {
+      console.warn('Supabase setting error:', res.error.message);
+      if (typeof showToast === 'function') showToast('⚠️ Could not save "' + field + '": ' + res.error.message);
+    }
+  } catch(e) {
+    console.warn('Supabase setting error:', e);
+    if (typeof showToast === 'function') showToast('⚠️ Could not save "' + field + '" — check Supabase connection');
+  }
 }
 
 async function dbLoadSetting(field) {
@@ -290,6 +297,7 @@ async function loadAllFromDb() {
     });
   }
   await loadSocialLinksFromDb();
+  await loadNavSocialLinksFromDb();
   await loadFooterLinksFromDb();
   await loadAISettings();
   console.log('Supabase: all settings loaded');
@@ -1776,12 +1784,12 @@ window.addEventListener('DOMContentLoaded', function() {
     <li><a href="#" id="nav-careers" onclick="navigateMobile('careers');return false;">Careers</a></li>
     <li style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;padding-left:3rem;">
       <div class="social-icons">
-        <a href="#" class="social-icon" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-        <a href="#" class="social-icon" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
-        <a href="#" class="social-icon" aria-label="Twitter/X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-        <a href="#" class="social-icon" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
-        <a href="#" class="social-icon" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a href="#" class="social-icon" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg></a>
+        <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
+        <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter/X"><svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+        <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg></a>
       </div>
       <a href="#" id="nav-contact" class="nav-cta" onclick="navigateMobile('contact');return false;">Get In<br>Touch</a>
     </li>
@@ -1932,7 +1940,7 @@ window.addEventListener('DOMContentLoaded', function() {
   <h2>Ready to Expand<br>Across West Africa?</h2>
   <p>Talk to our team and discover how Afrimaster can put your quality products on shelves across the region — starting in Lagos.</p>
   <div class="cta-actions">
-    <a href="mailto:hello@afrimaster.com" id="btn-contact-team" class="btn-primary">Contact Our Team</a>
+    <a href="#" id="btn-contact-team" onclick="navigate('contact');return false;" class="btn-primary">Contact Our Team</a>
     <a href="#" id="btn-view-services" onclick="navigate('services');return false;" class="btn-outline">View Services →</a>
   </div>
 </section>
@@ -1955,22 +1963,22 @@ window.addEventListener('DOMContentLoaded', function() {
     <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cognac-bright);margin-bottom:0.5rem;">Afrimaster connects brands to retailers across West Africa</p>
     <p>Marketing and distribution of quality products across West Africa. Founded 2026, headquartered in the UK.</p>
     <div class="footer-social">
-      <a href="#" class="social-icon" aria-label="Facebook">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Instagram">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Twitter / X">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="LinkedIn">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="WhatsApp">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="YouTube">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
       </a>
     </div>
@@ -2194,22 +2202,22 @@ window.addEventListener('DOMContentLoaded', function() {
     <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cognac-bright);margin-bottom:0.5rem;">Afrimaster connects brands to retailers across West Africa</p>
     <p>Marketing and distribution of quality products across West Africa. Founded 2026, headquartered in the UK.</p>
     <div class="footer-social">
-      <a href="#" class="social-icon" aria-label="Facebook">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Instagram">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Twitter / X">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="LinkedIn">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="WhatsApp">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="YouTube">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
       </a>
     </div>
@@ -2323,22 +2331,22 @@ window.addEventListener('DOMContentLoaded', function() {
     <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cognac-bright);margin-bottom:0.5rem;">Afrimaster connects brands to retailers across West Africa</p>
     <p>Marketing and distribution of quality products across West Africa. Founded 2026, headquartered in the UK.</p>
     <div class="footer-social">
-      <a href="#" class="social-icon" aria-label="Facebook">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Instagram">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Twitter / X">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="LinkedIn">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="WhatsApp">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="YouTube">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
       </a>
     </div>
@@ -2428,22 +2436,22 @@ window.addEventListener('DOMContentLoaded', function() {
     <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cognac-bright);margin-bottom:0.5rem;">Afrimaster connects brands to retailers across West Africa</p>
     <p>Marketing and distribution of quality products across West Africa. Founded 2026, headquartered in the UK.</p>
     <div class="footer-social">
-      <a href="#" class="social-icon" aria-label="Facebook">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Instagram">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Twitter / X">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="LinkedIn">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="WhatsApp">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="YouTube">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
       </a>
     </div>
@@ -2537,22 +2545,22 @@ window.addEventListener('DOMContentLoaded', function() {
     <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cognac-bright);margin-bottom:0.5rem;">Afrimaster connects brands to retailers across West Africa</p>
     <p>Marketing and distribution of quality products across West Africa. Founded 2026, headquartered in the UK.</p>
     <div class="footer-social">
-      <a href="#" class="social-icon" aria-label="Facebook">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Instagram">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Twitter / X">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="LinkedIn">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="WhatsApp">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="YouTube">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
       </a>
     </div>
@@ -2729,22 +2737,22 @@ window.addEventListener('DOMContentLoaded', function() {
     <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cognac-bright);margin-bottom:0.5rem;">Afrimaster connects brands to retailers across West Africa</p>
     <p>Marketing and distribution of quality products across West Africa. Founded 2026, headquartered in the UK.</p>
     <div class="footer-social">
-      <a href="#" class="social-icon" aria-label="Facebook">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Instagram">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="Twitter / X">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="LinkedIn">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="WhatsApp">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <a href="#" class="social-icon" aria-label="YouTube">
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg>
       </a>
     </div>
@@ -2896,6 +2904,12 @@ window.addEventListener('DOMContentLoaded', function() {
         <div>
           <label style="font-size:0.78rem;color:rgba(245,242,238,0.5);display:block;margin-bottom:0.35rem;">Position Applying For *</label>
           <input id="job-position" class="admin-input" style="width:100%;padding:0.75rem 1rem;background:rgba(192,192,192,0.06);border:1px solid rgba(192,192,192,0.15);border-radius:4px;color:#F0EFED;font-family:'DM Sans',sans-serif;font-size:0.9rem;" placeholder="e.g. Distribution Manager">
+        </div>
+        <div>
+          <label style="font-size:0.78rem;color:rgba(245,242,238,0.5);display:block;margin-bottom:0.35rem;">Attach CV / Resume *</label>
+          <input id="job-cv" type="file" accept=".pdf,.doc,.docx" style="width:100%;padding:0.65rem 1rem;background:rgba(192,192,192,0.06);border:1px solid rgba(192,192,192,0.15);border-radius:4px;color:#F0EFED;font-family:'DM Sans',sans-serif;font-size:0.85rem;">
+          <span style="font-size:0.72rem;color:rgba(245,242,238,0.35);display:block;margin-top:0.3rem;">PDF, DOC or DOCX — max 5MB</span>
+          <span id="job-cv-err" style="display:none;font-size:0.72rem;color:#C4622D;margin-top:0.25rem;">Please attach your CV</span>
         </div>
         <div>
           <label style="font-size:0.78rem;color:rgba(245,242,238,0.5);display:block;margin-bottom:0.35rem;">Cover Letter / Why Afrimaster?</label>
@@ -3071,12 +3085,12 @@ window.addEventListener('DOMContentLoaded', function() {
     <p style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--cognac-bright);margin-bottom:0.5rem;">Afrimaster connects brands &amp; traders across West Africa</p>
     <p>Marketing and distribution of quality products across West Africa. Founded 2026, headquartered in the UK.</p>
     <div class="footer-social">
-      <a href="#" class="social-icon" aria-label="Facebook"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-      <a href="#" class="social-icon" aria-label="Instagram"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
-      <a href="#" class="social-icon" aria-label="Twitter / X"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-      <a href="#" class="social-icon" aria-label="LinkedIn"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
-      <a href="#" class="social-icon" aria-label="WhatsApp"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      <a href="#" class="social-icon" aria-label="YouTube"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg></a>
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a href="#" class="social-icon" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor"/></svg></a>
     </div>
   </div>
   <div class="footer-col">
@@ -3198,6 +3212,8 @@ window.addEventListener('DOMContentLoaded', function() {
       <button class="admin-tab-btn" onclick="showAdminTab('tabSettings')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">⚙️ Settings</button>
       <button class="admin-tab-btn" onclick="showAdminTab('tabTeam')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">👥 Team</button>
       <button class="admin-tab-btn" onclick="showAdminTab('tabCareers')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">💼 Careers</button>
+      <button class="admin-tab-btn" onclick="showAdminTab('tabApplications')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">📋 Applications</button>
+      <button class="admin-tab-btn" onclick="showAdminTab('tabEnquiries')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">📥 Enquiries</button>
       <button class="admin-tab-btn" onclick="showAdminTab('tabCountries')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">🌍 Countries</button>
       <button class="admin-tab-btn" onclick="showAdminTab('tabDesign')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">🎨 Design</button>
       <button class="admin-tab-btn" onclick="showAdminTab('tabFooter')" style="background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(245,242,238,0.45);padding:0.85rem 1.5rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;cursor:pointer;">🔻 Footer</button>
@@ -3252,6 +3268,31 @@ window.addEventListener('DOMContentLoaded', function() {
         <div id="adminCareersGrid" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
       </div>
 
+      <div id="tabApplications" class="admin-tab-content" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:#D8D8D8;">📋 Job Applications</div>
+          <button onclick="loadApplications()" style="background:rgba(192,192,192,0.1);border:1px solid rgba(192,192,192,0.2);color:rgba(245,242,238,0.7);border-radius:3px;padding:0.5rem 1rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.78rem;cursor:pointer;">↻ Refresh</button>
+        </div>
+        <div id="adminApplicationsGrid" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+        <div id="adminApplicationsEmpty" style="display:none;color:rgba(245,242,238,0.4);font-size:0.85rem;padding:2rem;text-align:center;">No applications yet.</div>
+      </div>
+
+      <div id="tabEnquiries" class="admin-tab-content" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:#D8D8D8;">🤝 Partner Enquiries</div>
+          <button onclick="loadPartnerEnquiries()" style="background:rgba(192,192,192,0.1);border:1px solid rgba(192,192,192,0.2);color:rgba(245,242,238,0.7);border-radius:3px;padding:0.5rem 1rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.78rem;cursor:pointer;">↻ Refresh</button>
+        </div>
+        <div id="adminPartnerEnquiriesGrid" style="display:flex;flex-direction:column;gap:0.75rem;margin-bottom:0.75rem;"></div>
+        <div id="adminPartnerEnquiriesEmpty" style="display:none;color:rgba(245,242,238,0.4);font-size:0.85rem;padding:1.5rem;text-align:center;">No partner enquiries yet.</div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:2rem 0 1rem;">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:#D8D8D8;">✉️ Contact Messages</div>
+          <button onclick="loadContactEnquiries()" style="background:rgba(192,192,192,0.1);border:1px solid rgba(192,192,192,0.2);color:rgba(245,242,238,0.7);border-radius:3px;padding:0.5rem 1rem;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.78rem;cursor:pointer;">↻ Refresh</button>
+        </div>
+        <div id="adminContactEnquiriesGrid" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+        <div id="adminContactEnquiriesEmpty" style="display:none;color:rgba(245,242,238,0.4);font-size:0.85rem;padding:1.5rem;text-align:center;">No contact messages yet.</div>
+      </div>
+
       <div id="tabCountries" class="admin-tab-content" style="display:none;">
         <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
           <button onclick="adminAddCountry()" style="background:#C4622D;border:none;color:#F0EFED;border-radius:3px;padding:0.55rem 1.25rem;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;">+ Add Country</button>
@@ -3297,6 +3338,11 @@ window.addEventListener('DOMContentLoaded', function() {
         <div id="adminNavGrid" style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;"></div>
         <button onclick="adminAddNavLink()" style="background:#C4622D;border:none;color:#F0EFED;border-radius:3px;padding:0.5rem 1.1rem;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.8rem;cursor:pointer;">+ Add Nav Link</button>
         <div style="font-size:0.72rem;color:rgba(245,242,238,0.3);margin-top:0.5rem;">Destination options: home, about, services, products, regions, contact</div>
+
+        <!-- NAV SOCIAL LINKS -->
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;color:#D8D8D8;margin-bottom:0.75rem;margin-top:1.75rem;">📲 Nav Bar Social Links</div>
+        <div id="adminNavSocialGrid" style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;"></div>
+        <div style="font-size:0.72rem;color:rgba(245,242,238,0.3);margin-top:0.5rem;">These are the social icons shown in the top navigation bar (separate from the footer social icons).</div>
       </div>
 
       <div id="tabFooter" class="admin-tab-content" style="display:none;">
@@ -3430,11 +3476,10 @@ window.addEventListener('DOMContentLoaded', function() {
         </div>
 
 
-        <!-- API Key -->
-        <div style="background:rgba(192,192,192,0.05);border:1px solid rgba(192,192,192,0.12);border-radius:4px;padding:0.75rem;margin-bottom:0.75rem;">
-          <div style="font-size:0.78rem;color:rgba(245,242,238,0.4);margin-bottom:0.35rem;">Anthropic API Key</div>
-          <input id="ai-api-key-input" class="admin-input" type="password" style="width:100%;margin:0;padding:0.3rem 0.5rem;" placeholder="sk-ant-api03-..." oninput="saveAISettings()">
-          <div style="font-size:0.72rem;color:rgba(245,242,238,0.25);margin-top:0.25rem;">Required for the AI features to work. Get your key from console.anthropic.com. Stored locally in this browser only.</div>
+        <!-- API Key (now managed server-side) -->
+        <div style="background:rgba(196,98,45,0.08);border:1px solid rgba(196,98,45,0.25);border-radius:4px;padding:0.75rem;margin-bottom:0.75rem;">
+          <div style="font-size:0.78rem;color:#D8D8D8;margin-bottom:0.35rem;">🔒 Anthropic API Key</div>
+          <div style="font-size:0.78rem;color:rgba(245,242,238,0.55);line-height:1.6;">Your API key is now stored securely on the server (Supabase Edge Function), not in this browser. This keeps it hidden from visitors and site code. To set or update it, go to your Supabase project → Edge Functions → <code>ai-proxy</code> → Secrets, and add/update <code>ANTHROPIC_API_KEY</code>.</div>
         </div>
 
         <!-- Test AI -->
@@ -3637,9 +3682,8 @@ window.addEventListener('DOMContentLoaded', function() {
 <!-- SINGLE MASTER SCRIPT -->
 <script>
 // CONSTANTS
-var API_URL  = ['https:','','api.anthropic.com','v1','messages'].join('/');
-var AI_MODEL = 'claude-sonnet-4-20250514'
-var AI_API_KEY = localStorage.getItem('afrimaster_ai_key') || '';
+// AI calls now route through a secure Supabase Edge Function (ai-proxy)
+// so the Anthropic API key never reaches the browser. See AI_PROXY_URL below.
 ;
 
 // EMAIL VALIDATOR
@@ -3648,20 +3692,26 @@ function validateEmail(v) {
 }
 
 // CLAUDE API CALLER
+var AI_PROXY_URL = SUPA_URL + '/functions/v1/ai-proxy';
+
 async function callClaude(sys, msg, maxTok) {
   maxTok = maxTok || 600;
-  var res = await fetch(API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': AI_API_KEY,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    },
-    body: JSON.stringify({ model: AI_MODEL, max_tokens: maxTok, system: sys, messages: [{ role: 'user', content: msg }] })
-  });
-  var data = await res.json();
-  return (data.content && data.content[0]) ? data.content[0].text : 'Sorry, could not generate a response.';
+  try {
+    var res = await fetch(AI_PROXY_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'apikey': SUPA_KEY
+      },
+      body: JSON.stringify({ system: sys, message: msg, maxTokens: maxTok })
+    });
+    var data = await res.json();
+    return data.text || 'Sorry, could not generate a response.';
+  } catch(e) {
+    console.warn('AI proxy error:', e);
+    return 'Sorry, could not generate a response.';
+  }
 }
 
 // PAGE ROUTER
@@ -3726,16 +3776,6 @@ function navigate(page) {
 
 // Hash-based routing — works on desktop, mobile browser and PWA
 function loadFromHash() {
-  // Check for GitHub Pages redirect param (?p=pagename)
-  var params = new URLSearchParams(window.location.search);
-  var paramPage = params.get('p');
-  if (paramPage && PAGES.indexOf(paramPage) !== -1) {
-    // Clean up URL and navigate
-    history.replaceState(null, '', '/' + paramPage);
-    navigate(paramPage);
-    return;
-  }
-  // Normal path-based routing
   var hash = (window.location.pathname || '').replace('/', '').toLowerCase().trim();
   if (hash && PAGES.indexOf(hash) !== -1) {
     navigate(hash);
@@ -3886,7 +3926,7 @@ async function submitPartnerForm() {
     document.getElementById('pf-success').style.display = 'block';
     [nameEl, businessEl, emailEl, document.getElementById('pf-phone'), typeEl, countryEl, messageEl].forEach(function(el) { if (el) el.value = ''; });
     gdprEl.checked = false;
-    trackEvent('Partners', 'form_submit', 'partner_enquiry');
+    trackEvent('Partners', 'partner_enquiry_submit', 'partner_enquiry');
   } catch(e) {
     console.error('Partner form error:', e);
     document.getElementById('pf-error').style.display = 'block';
@@ -3897,6 +3937,7 @@ async function submitContactForm() {
   var nameEl   = document.getElementById('cf-name');
   var emailEl  = document.getElementById('cf-email');
   var phoneEl  = document.getElementById('cf-phone');
+  var companyEl= document.getElementById('cf-company');
   var descEl   = document.getElementById('cf-desc');
   var reasonEl = document.querySelector('input[name="cf-reason"]:checked');
   var valid    = true;
@@ -3920,6 +3961,30 @@ async function submitContactForm() {
   var btn = document.querySelector('#contactFormFields .btn-primary');
   if (btn) { btn.innerHTML = '<span class="ai-spinner"></span> Processing...'; btn.disabled = true; }
 
+  // 1) Save the enquiry to Supabase FIRST — this is the part that must not fail silently.
+  try {
+    var saveRes = await supa.from('contact_enquiries').insert([{
+      name: nameEl.value.trim(),
+      email: emailEl.value.trim(),
+      phone: phoneEl.value.trim(),
+      company: companyEl ? companyEl.value.trim() : '',
+      reason: reasonEl.value,
+      message: descEl.value.trim(),
+      created_at: new Date().toISOString()
+    }]);
+    if (saveRes.error) throw saveRes.error;
+  } catch(saveErr) {
+    console.error('Contact form save error:', saveErr);
+    if (btn) { btn.innerHTML = 'Send Message'; btn.disabled = false; }
+    showToast('⚠️ Could not send your message — please email hello@afrimaster.com directly');
+    return;
+  }
+
+  trackEvent('Contact', 'contact_form_submit', 'contact_enquiry');
+
+  // 2) The message is safely saved. Now try to show a nice AI-generated
+  // acknowledgement — if this part fails, it just falls back to a plain
+  // thank-you message, since the enquiry itself is already secured above.
   try {
     var scoreRes = await callClaude(
       'You are a business analyst. Score this lead 1-10. Respond ONLY in valid JSON with no markdown: {"score":number,"reason":"string","priority":"High or Medium or Low"}',
@@ -3983,17 +4048,17 @@ async function sendChat() {
   chatHistory.push({ role: 'user', content: msg });
   showTyping();
   try {
-    var res = await fetch(API_URL, {
+    var res = await fetch(AI_PROXY_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: AI_MODEL, max_tokens: 400,
-        system: aiSystemPrompt,
-        messages: chatHistory
-      })
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + SUPA_KEY,
+        'apikey': SUPA_KEY
+      },
+      body: JSON.stringify({ system: aiSystemPrompt, messages: chatHistory, maxTokens: 400 })
     });
     var data = await res.json();
-    var reply = (data.content && data.content[0]) ? data.content[0].text : 'Please email hello@afrimaster.com for help.';
+    var reply = data.text || 'Please email hello@afrimaster.com for help.';
     chatHistory.push({ role: 'assistant', content: reply });
     removeTyping();
     appendChatMsg(reply, 'bot');
@@ -4263,6 +4328,8 @@ function showAdminTab(tab) {
   document.querySelectorAll('.admin-tab-btn').forEach(function(b) { b.classList.remove('active'); });
   document.getElementById(tab).style.display = 'block';
   event.target.classList.add('active');
+  if (tab === 'tabApplications') loadApplications();
+  if (tab === 'tabEnquiries') { loadPartnerEnquiries(); loadContactEnquiries(); }
 }
 
 function loadAdminDashboard() {
@@ -4739,6 +4806,7 @@ var _origLoadDash2 = loadAdminDashboard;
 loadAdminDashboard = function() {
   _origLoadDash2();
   loadAdminNav();
+  loadAdminNavSocial();
   setTimeout(loadThemeColours, 100);
 };
 
@@ -4840,6 +4908,96 @@ function deleteSocialLink(i) {
   });
   loadAdminSocial();
   showToast('Social link deleted!');
+}
+
+// ── NAV BAR SOCIAL LINKS (top navigation, separate from footer social) ──
+
+async function saveNavSocialLinksToDb() {
+  var nav = document.querySelector('nav');
+  if (!nav) return;
+  var rows = [];
+  nav.querySelectorAll('.social-icons .social-icon').forEach(function(icon, i) {
+    rows.push({
+      id: i+1,
+      platform: icon.getAttribute('aria-label') || 'Social ' + (i+1),
+      url: icon.getAttribute('href') || '#',
+      hidden: icon.dataset.hidden === 'true',
+      sort_order: i
+    });
+  });
+  try {
+    var res = await supa.from('nav_social_links').upsert(rows);
+    if (res.error) { console.warn('Nav social save error:', res.error.message); showToast('⚠️ Could not save nav social links: ' + res.error.message); }
+  } catch(e) { console.warn('Nav social save error:', e); showToast('⚠️ Could not save nav social links'); }
+}
+
+async function loadNavSocialLinksFromDb() {
+  try {
+    var res = await supa.from('nav_social_links').select('*').order('sort_order');
+    if (res.error) { console.warn('Nav social load error:', res.error.message); return; }
+    var data = res.data;
+    if (!data || !data.length) return;
+    var nav = document.querySelector('nav');
+    if (!nav) return;
+    var icons = nav.querySelectorAll('.social-icons .social-icon');
+    data.forEach(function(row) {
+      if (icons[row.sort_order]) {
+        icons[row.sort_order].href = row.url || '#';
+        icons[row.sort_order].dataset.hidden = row.hidden ? 'true' : 'false';
+        icons[row.sort_order].style.display = row.hidden ? 'none' : '';
+      }
+    });
+  } catch(e) { console.warn('Nav social load error:', e); }
+}
+
+function loadAdminNavSocial() {
+  var grid = document.getElementById('adminNavSocialGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  var nav = document.querySelector('nav');
+  if (!nav) return;
+  nav.querySelectorAll('.social-icons .social-icon').forEach(function(icon, i) {
+    var label  = icon.getAttribute('aria-label') || 'Social ' + (i+1);
+    var url    = icon.getAttribute('href') || '#';
+    var hidden = icon.dataset.hidden === 'true';
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:0.5rem;background:rgba(192,192,192,0.05);border:1px solid rgba(192,192,192,0.12);border-radius:4px;padding:0.5rem 0.75rem;opacity:'+(hidden?'0.4':'1')+';';
+    row.innerHTML =
+      '<span style="font-size:0.8rem;color:#D8D8D8;min-width:80px;">'+label+'</span>' +
+      '<input class="admin-input" style="flex:1;margin:0;padding:0.3rem 0.5rem;font-size:0.8rem;" placeholder="https://..." value="'+(url==='#'?'':url)+'" oninput="updateNavSocialLink('+i+',this.value)">' +
+      '<button onclick="toggleNavSocialVisibility('+i+',this)" style="background:'+(hidden?'rgba(196,98,45,0.2)':'rgba(192,192,192,0.1)')+';border:1px solid '+(hidden?'#C4622D':'rgba(192,192,192,0.2)')+';color:'+(hidden?'#C4622D':'rgba(245,242,238,0.6)')+';border-radius:3px;padding:0.25rem 0.5rem;font-size:0.7rem;cursor:pointer;white-space:nowrap;">'+(hidden?'👁 Unhide':'🙈 Hide')+'</button>';
+    grid.appendChild(row);
+  });
+}
+
+function updateNavSocialLink(i, url) {
+  var nav = document.querySelector('nav');
+  if (nav) {
+    var icons = nav.querySelectorAll('.social-icons .social-icon');
+    if (icons[i]) icons[i].href = url || '#';
+  }
+  saveNavSocialLinksToDb();
+}
+
+function toggleNavSocialVisibility(i, btn) {
+  var nav = document.querySelector('nav');
+  if (nav) {
+    var icons = nav.querySelectorAll('.social-icons .social-icon');
+    if (icons[i]) {
+      var hidden = icons[i].dataset.hidden === 'true';
+      icons[i].dataset.hidden = hidden ? 'false' : 'true';
+      icons[i].style.display  = hidden ? '' : 'none';
+    }
+  }
+  var hidden = btn.textContent.indexOf('Unhide') > -1;
+  var row = btn.parentElement;
+  if (row) row.style.opacity = hidden ? '1' : '0.4';
+  btn.textContent       = hidden ? '🙈 Hide' : '👁 Unhide';
+  btn.style.background  = hidden ? 'rgba(192,192,192,0.1)' : 'rgba(196,98,45,0.2)';
+  btn.style.borderColor = hidden ? 'rgba(192,192,192,0.2)' : '#C4622D';
+  btn.style.color       = hidden ? 'rgba(245,242,238,0.6)' : '#C4622D';
+  showToast(hidden ? 'Nav social link hidden!' : 'Nav social link visible!');
+  saveNavSocialLinksToDb();
 }
 
 function loadAdminFooterCols() {
@@ -5091,25 +5249,55 @@ async function submitJobApplication() {
   var position = (document.getElementById('job-position') || {}).value || '';
   var cover    = (document.getElementById('job-cover')    || {}).value || '';
   var gdpr     = document.getElementById('job-gdpr');
+  var cvInput  = document.getElementById('job-cv');
+  var cvFile   = cvInput && cvInput.files && cvInput.files[0];
+  var cvErr    = document.getElementById('job-cv-err');
+
+  if (cvErr) cvErr.style.display = 'none';
 
   if (!name.trim())  { showToast('Please enter your name'); return; }
   if (!validateEmail(email)) { showToast('Please enter a valid email'); return; }
   if (!phone.trim()) { showToast('Please enter your phone number'); return; }
   if (!position.trim()) { showToast('Please enter the position'); return; }
+  if (!cvFile) { if (cvErr) cvErr.style.display = 'block'; showToast('Please attach your CV'); return; }
+  if (cvFile.size > 5 * 1024 * 1024) { showToast('CV file must be under 5MB'); return; }
   if (!gdpr || !gdpr.checked) { showToast('Please accept the privacy policy'); return; }
 
-  // Save to Supabase
+  showToast('Submitting application...');
+
+  // Upload CV to Supabase Storage, then save the application record
+  var cvUrl = '';
+  try {
+    var safeName = cvFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
+    var path = Date.now() + '_' + safeName;
+    var upload = await supa.storage.from('cvs').upload(path, cvFile, { upsert: false });
+    if (upload.error) {
+      console.warn('CV upload error:', upload.error.message);
+      showToast('⚠️ Could not upload CV: ' + upload.error.message);
+      return;
+    }
+    var pub = supa.storage.from('cvs').getPublicUrl(path);
+    cvUrl = pub && pub.data ? pub.data.publicUrl : '';
+  } catch(e) {
+    console.warn('CV upload error:', e);
+    showToast('⚠️ Could not upload CV — check Supabase connection');
+    return;
+  }
+
   try {
     await supa.from('job_applications').insert({
-      name, email, phone, position, cover_letter: cover, created_at: new Date().toISOString()
+      name, email, phone, position, cover_letter: cover, cv_url: cvUrl, created_at: new Date().toISOString()
     });
   } catch(e) { console.warn('Job application save error:', e); }
+
+  trackEvent('Careers', 'job_application_submit', 'job_application');
 
   // Show success
   document.getElementById('job-success').style.display = 'block';
   ['job-name','job-email','job-phone','job-position','job-cover'].forEach(function(id) {
     var el = document.getElementById(id); if (el) el.value = '';
   });
+  if (cvInput) cvInput.value = '';
   if (gdpr) gdpr.checked = false;
   showToast('Application submitted!');
 }
@@ -5198,6 +5386,184 @@ function adminAddJob() {
   grid.appendChild(card);
   loadAdminCareers();
   showToast('New job listing added!');
+}
+
+// JOB APPLICATIONS ADMIN
+function escapeHtml(str) {
+  var d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+async function loadApplications() {
+  var grid  = document.getElementById('adminApplicationsGrid');
+  var empty = document.getElementById('adminApplicationsEmpty');
+  if (!grid) return;
+  grid.innerHTML = '<div style="color:rgba(245,242,238,0.4);font-size:0.85rem;padding:1rem;">Loading...</div>';
+  if (empty) empty.style.display = 'none';
+  try {
+    var res = await supa.from('job_applications').select('*').order('created_at', { ascending: false });
+    if (res.error) {
+      grid.innerHTML = '';
+      showToast('⚠️ Could not load applications: ' + res.error.message);
+      return;
+    }
+    var data = res.data || [];
+    grid.innerHTML = '';
+    if (!data.length) { if (empty) empty.style.display = 'block'; return; }
+    data.forEach(function(app) {
+      var when = app.created_at ? new Date(app.created_at).toLocaleString() : '';
+      var cvLink = app.cv_url
+        ? '<a href="'+app.cv_url+'" target="_blank" rel="noopener" style="color:#C4622D;text-decoration:underline;font-size:0.8rem;">📎 View CV</a>'
+        : '<span style="color:rgba(245,242,238,0.3);font-size:0.8rem;">No CV attached</span>';
+      var row = document.createElement('div');
+      row.style.cssText = 'background:rgba(192,192,192,0.05);border:1px solid rgba(192,192,192,0.12);border-radius:6px;padding:1rem 1.25rem;';
+      row.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">' +
+          '<div>' +
+            '<div style="font-family:\'Syne\',sans-serif;font-weight:700;color:#F0EFED;font-size:0.95rem;">'+escapeHtml(app.name)+'</div>' +
+            '<div style="color:#C4622D;font-size:0.8rem;margin-top:0.15rem;">'+escapeHtml(app.position)+'</div>' +
+          '</div>' +
+          '<div style="text-align:right;">' +
+            '<div style="color:rgba(245,242,238,0.35);font-size:0.72rem;">'+when+'</div>' +
+            '<button onclick="deleteApplication('+app.id+')" style="margin-top:0.35rem;background:rgba(176,58,46,0.15);border:1px solid rgba(176,58,46,0.3);color:#E8A090;border-radius:3px;padding:0.2rem 0.6rem;font-size:0.7rem;cursor:pointer;">🗑 Delete</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:1.25rem;flex-wrap:wrap;font-size:0.8rem;color:rgba(245,242,238,0.55);margin-bottom:0.5rem;">' +
+          '<span>✉️ '+escapeHtml(app.email)+'</span>' +
+          '<span>📞 '+escapeHtml(app.phone)+'</span>' +
+          '<span>'+cvLink+'</span>' +
+        '</div>' +
+        (app.cover_letter ? '<div style="font-size:0.8rem;color:rgba(245,242,238,0.4);line-height:1.6;border-top:1px solid rgba(192,192,192,0.08);padding-top:0.5rem;">'+escapeHtml(app.cover_letter)+'</div>' : '');
+      grid.appendChild(row);
+    });
+  } catch(e) {
+    console.warn('Load applications error:', e);
+    grid.innerHTML = '';
+    showToast('⚠️ Could not load applications — check Supabase connection');
+  }
+}
+
+async function deleteApplication(id) {
+  if (!confirm('Delete this application permanently? This cannot be undone.')) return;
+  try {
+    var res = await supa.from('job_applications').delete().eq('id', id);
+    if (res.error) { showToast('⚠️ Could not delete: ' + res.error.message); return; }
+    showToast('Application deleted!');
+    loadApplications();
+  } catch(e) {
+    console.warn('Delete application error:', e);
+    showToast('⚠️ Could not delete application');
+  }
+}
+
+// PARTNER & CONTACT ENQUIRIES ADMIN
+async function loadPartnerEnquiries() {
+  var grid  = document.getElementById('adminPartnerEnquiriesGrid');
+  var empty = document.getElementById('adminPartnerEnquiriesEmpty');
+  if (!grid) return;
+  grid.innerHTML = '<div style="color:rgba(245,242,238,0.4);font-size:0.85rem;padding:1rem;">Loading...</div>';
+  if (empty) empty.style.display = 'none';
+  try {
+    var res = await supa.from('partner_enquiries').select('*').order('created_at', { ascending: false });
+    if (res.error) { grid.innerHTML = ''; showToast('⚠️ Could not load partner enquiries: ' + res.error.message); return; }
+    var data = res.data || [];
+    grid.innerHTML = '';
+    if (!data.length) { if (empty) empty.style.display = 'block'; return; }
+    data.forEach(function(row) {
+      var when = row.created_at ? new Date(row.created_at).toLocaleString() : '';
+      var card = document.createElement('div');
+      card.style.cssText = 'background:rgba(192,192,192,0.05);border:1px solid rgba(192,192,192,0.12);border-radius:6px;padding:1rem 1.25rem;';
+      card.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">' +
+          '<div>' +
+            '<div style="font-family:\'Syne\',sans-serif;font-weight:700;color:#F0EFED;font-size:0.95rem;">'+escapeHtml(row.name)+' — '+escapeHtml(row.business_name)+'</div>' +
+            '<div style="color:#C4622D;font-size:0.8rem;margin-top:0.15rem;text-transform:capitalize;">'+escapeHtml(row.partner_type)+' · '+escapeHtml(row.country)+'</div>' +
+          '</div>' +
+          '<div style="text-align:right;">' +
+            '<div style="color:rgba(245,242,238,0.35);font-size:0.72rem;">'+when+'</div>' +
+            '<button onclick="deletePartnerEnquiry('+row.id+')" style="margin-top:0.35rem;background:rgba(176,58,46,0.15);border:1px solid rgba(176,58,46,0.3);color:#E8A090;border-radius:3px;padding:0.2rem 0.6rem;font-size:0.7rem;cursor:pointer;">🗑 Delete</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:1.25rem;flex-wrap:wrap;font-size:0.8rem;color:rgba(245,242,238,0.55);margin-bottom:0.5rem;">' +
+          '<span>✉️ '+escapeHtml(row.email)+'</span>' +
+          '<span>📞 '+escapeHtml(row.phone)+'</span>' +
+        '</div>' +
+        (row.message ? '<div style="font-size:0.8rem;color:rgba(245,242,238,0.4);line-height:1.6;border-top:1px solid rgba(192,192,192,0.08);padding-top:0.5rem;">'+escapeHtml(row.message)+'</div>' : '');
+      grid.appendChild(card);
+    });
+  } catch(e) {
+    console.warn('Load partner enquiries error:', e);
+    grid.innerHTML = '';
+    showToast('⚠️ Could not load partner enquiries — check Supabase connection');
+  }
+}
+
+async function deletePartnerEnquiry(id) {
+  if (!confirm('Delete this enquiry permanently? This cannot be undone.')) return;
+  try {
+    var res = await supa.from('partner_enquiries').delete().eq('id', id);
+    if (res.error) { showToast('⚠️ Could not delete: ' + res.error.message); return; }
+    showToast('Enquiry deleted!');
+    loadPartnerEnquiries();
+  } catch(e) {
+    console.warn('Delete partner enquiry error:', e);
+    showToast('⚠️ Could not delete enquiry');
+  }
+}
+
+async function loadContactEnquiries() {
+  var grid  = document.getElementById('adminContactEnquiriesGrid');
+  var empty = document.getElementById('adminContactEnquiriesEmpty');
+  if (!grid) return;
+  grid.innerHTML = '<div style="color:rgba(245,242,238,0.4);font-size:0.85rem;padding:1rem;">Loading...</div>';
+  if (empty) empty.style.display = 'none';
+  try {
+    var res = await supa.from('contact_enquiries').select('*').order('created_at', { ascending: false });
+    if (res.error) { grid.innerHTML = ''; showToast('⚠️ Could not load contact messages: ' + res.error.message); return; }
+    var data = res.data || [];
+    grid.innerHTML = '';
+    if (!data.length) { if (empty) empty.style.display = 'block'; return; }
+    data.forEach(function(row) {
+      var when = row.created_at ? new Date(row.created_at).toLocaleString() : '';
+      var card = document.createElement('div');
+      card.style.cssText = 'background:rgba(192,192,192,0.05);border:1px solid rgba(192,192,192,0.12);border-radius:6px;padding:1rem 1.25rem;';
+      card.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">' +
+          '<div>' +
+            '<div style="font-family:\'Syne\',sans-serif;font-weight:700;color:#F0EFED;font-size:0.95rem;">'+escapeHtml(row.name)+(row.company?' — '+escapeHtml(row.company):'')+'</div>' +
+            '<div style="color:#C4622D;font-size:0.8rem;margin-top:0.15rem;text-transform:capitalize;">'+escapeHtml(row.reason)+'</div>' +
+          '</div>' +
+          '<div style="text-align:right;">' +
+            '<div style="color:rgba(245,242,238,0.35);font-size:0.72rem;">'+when+'</div>' +
+            '<button onclick="deleteContactEnquiry('+row.id+')" style="margin-top:0.35rem;background:rgba(176,58,46,0.15);border:1px solid rgba(176,58,46,0.3);color:#E8A090;border-radius:3px;padding:0.2rem 0.6rem;font-size:0.7rem;cursor:pointer;">🗑 Delete</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:1.25rem;flex-wrap:wrap;font-size:0.8rem;color:rgba(245,242,238,0.55);margin-bottom:0.5rem;">' +
+          '<span>✉️ '+escapeHtml(row.email)+'</span>' +
+          '<span>📞 '+escapeHtml(row.phone)+'</span>' +
+        '</div>' +
+        (row.message ? '<div style="font-size:0.8rem;color:rgba(245,242,238,0.4);line-height:1.6;border-top:1px solid rgba(192,192,192,0.08);padding-top:0.5rem;">'+escapeHtml(row.message)+'</div>' : '');
+      grid.appendChild(card);
+    });
+  } catch(e) {
+    console.warn('Load contact enquiries error:', e);
+    grid.innerHTML = '';
+    showToast('⚠️ Could not load contact messages — check Supabase connection');
+  }
+}
+
+async function deleteContactEnquiry(id) {
+  if (!confirm('Delete this message permanently? This cannot be undone.')) return;
+  try {
+    var res = await supa.from('contact_enquiries').delete().eq('id', id);
+    if (res.error) { showToast('⚠️ Could not delete: ' + res.error.message); return; }
+    showToast('Message deleted!');
+    loadContactEnquiries();
+  } catch(e) {
+    console.warn('Delete contact enquiry error:', e);
+    showToast('⚠️ Could not delete message');
+  }
 }
 
 // Hook Careers into loadAdminDashboard
@@ -5291,12 +5657,6 @@ async function saveAISettings() {
   // Update live variables
   aiSystemPrompt   = prompt;
   aiWelcomeMessage = welcome;
-  // Update live API key from admin field
-  var keyInput = document.getElementById('ai-api-key-input');
-  if (keyInput && keyInput.value.trim()) {
-    AI_API_KEY = keyInput.value.trim();
-    localStorage.setItem('afrimaster_ai_key', AI_API_KEY);
-  }
 
   // Show/hide AI chat button
   var chatBtn = document.getElementById('aiChatBtn');
@@ -5321,10 +5681,6 @@ async function saveAISettings() {
 }
 
 async function loadAISettings() {
-  // Load API key from localStorage into admin field
-  var savedKey = localStorage.getItem('afrimaster_ai_key') || '';
-  var keyInput = document.getElementById('ai-api-key-input');
-  if (keyInput && savedKey) { keyInput.value = savedKey; AI_API_KEY = savedKey; }
   try {
     var { data } = await supa.from('ai_settings').select('*');
     if (!data) return;
@@ -5361,22 +5717,8 @@ async function testAI() {
   responseEl.style.display = 'block';
   responseEl.textContent = 'Thinking...';
   try {
-    var res = await fetch(API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': AI_API_KEY,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: AI_MODEL, max_tokens: 300,
-        system: aiSystemPrompt,
-        messages: [{ role: 'user', content: input.value.trim() }]
-      })
-    });
-    var data = await res.json();
-    responseEl.textContent = (data.content && data.content[0]) ? data.content[0].text : 'No response.';
+    var reply = await callClaude(aiSystemPrompt, input.value.trim(), 300);
+    responseEl.textContent = reply || 'No response.';
   } catch(e) {
     responseEl.textContent = 'Error: ' + e.message;
   }
@@ -5486,7 +5828,30 @@ function installPWA() {
 function dismissPWA() {
   var banner = document.getElementById('pwaInstallBanner');
   if (banner) banner.style.display = 'none';
+  localStorage.setItem('afrimaster_pwa_dismissed', 'true');
 }
+
+function dismissPWAiOS() {
+  var banner = document.getElementById('pwaInstallBannerIOS');
+  if (banner) banner.style.display = 'none';
+  localStorage.setItem('afrimaster_pwa_ios_dismissed', 'true');
+}
+
+// iOS Safari never fires 'beforeinstallprompt' — it has no programmatic
+// install API, so we show manual "Add to Home Screen" instructions instead.
+(function() {
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  var isInStandaloneMode = ('standalone' in window.navigator) && window.navigator.standalone;
+  var alreadyDismissed = localStorage.getItem('afrimaster_pwa_ios_dismissed') === 'true';
+  if (isIOS && !isInStandaloneMode && !alreadyDismissed) {
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var banner = document.getElementById('pwaInstallBannerIOS');
+        if (banner) banner.style.display = 'flex';
+      }, 2000);
+    });
+  }
+})();
 
 // INIT
 window.addEventListener('DOMContentLoaded', function() {
@@ -5531,6 +5896,24 @@ window.addEventListener('DOMContentLoaded', function() {
   </div>
   <button onclick="installPWA()" style="background:var(--cognac);color:#F0EFED;border:none;border-radius:3px;padding:0.55rem 1.25rem;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;white-space:nowrap;">Install App</button>
   <button onclick="dismissPWA()" style="background:transparent;border:1px solid rgba(245,242,238,0.2);color:rgba(245,242,238,0.5);border-radius:3px;padding:0.55rem 0.9rem;font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;">Not now</button>
+</div>
+
+<div id="pwaInstallBannerIOS" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:linear-gradient(135deg,#0F3024,#1A5C36);border-top:1px solid rgba(196,98,45,0.4);padding:1rem 1.5rem;align-items:center;gap:1rem;flex-wrap:wrap;box-shadow:0 -4px 24px rgba(0,0,0,0.4);">
+  <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+    <svg width="36" height="36" viewBox="0 0 52 56" fill="none">
+      <polygon points="0,54 14,54 26,16 12,16" fill="#C4622D"/>
+      <polygon points="52,54 38,54 26,16 40,16" fill="#C0C0C0"/>
+      <rect x="10" y="36" width="32" height="7" rx="1" fill="#C4622D"/>
+      <polygon points="26,0 32,10 26,14 20,10" fill="#C0C0C0"/>
+    </svg>
+    <span style="display:inline-block;width:1px;height:26px;background:rgba(192,192,192,0.25);margin:0 1px;"></span>
+    <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.75rem;color:#C4622D;line-height:1;margin-right:6px;">M</span>
+  </div>
+  <div style="flex:1;min-width:220px;">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;color:#F0EFED;">Install Afrimaster App</div>
+    <div style="font-size:0.75rem;color:rgba(245,242,238,0.55);margin-top:0.1rem;">Tap the Share icon <span style="display:inline-block;">&#x2191;</span> below, then "Add to Home Screen"</div>
+  </div>
+  <button onclick="dismissPWAiOS()" style="background:transparent;border:1px solid rgba(245,242,238,0.2);color:rgba(245,242,238,0.5);border-radius:3px;padding:0.55rem 0.9rem;font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;">Got it</button>
 </div>
 
 </body>
